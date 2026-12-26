@@ -1,0 +1,7 @@
+# relay_signal.py가 쓰는 파이썬 라이브러리. 저장소 맨 위 폴더(relay_signal.py 옆)에 둔다.
+# 이 파일이 없으면 GitHub Actions의 "Python 설정" 단계에서 멈춘다.
+yfinance>=1.9.0
+pandas>=2.2
+numpy>=1.26
+requests>=2.31
+tzdata

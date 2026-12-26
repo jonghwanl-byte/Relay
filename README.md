@@ -42,11 +42,11 @@ GitHub Actions가 대신 실행해 주므로 PC를 켜둘 필요가 없습니다
 ```
 relay/                          # 저장소 폴더 (이름이 달라도 동작은 같음)
 ├─ relay_signal.py              # 신호 계산 + 텔레그램 발송 (핵심 코드, 맨 위가 설정 구역)
-├─ requirements.txt             # 필요한 파이썬 라이브러리 (예전과 같음)
+├─ requirements.txt             # 필요한 파이썬 라이브러리 목록 (없으면 실행이 멈춤)
 ├─ README.md                    # 이 문서
 └─ .github/workflows/
    ├─ relay.yml                 # 신호 실행. cron-job.org가 아침마다 부름 (GitHub 자체 예약은 꺼 둠)
-   └─ keepalive.yml             # 매월 활동 기록 (8절)
+   └─ keepalive.yml             # 매월 활동 기록 (없어도 됨, 8절)
 ```
 
 > `.github` 폴더는 **점(.)으로 시작해서 윈도우 탐색기에서 숨김**일 수 있습니다.
@@ -59,19 +59,20 @@ relay/                          # 저장소 폴더 (이름이 달라도 동작�
 ### 3-0. 이미 쓰고 있다면 (QQQ Ballast → Relay로 바꾸는 순서)
 **옛 파일은 새 이름으로 메시지가 온 것을 확인한 뒤에 지웁니다.** 그래야 중간에 멈춰도 아침 메시지가 끊기지 않습니다.
 
-1. 저장소에 새 파일 3개를 넣고 Commit → Push 합니다. 옛 파일은 아직 그대로 둡니다.
-   - `relay_signal.py` → 맨 위 폴더 (`requirements.txt`가 있는 곳)
-   - `relay.yml` → `.github/workflows` 폴더 (`ballast.yml`이 있는 곳)
-   - `README.md` → 덮어쓰기
-2. Actions에 새로 생긴 **Relay Daily Signal**을 3-5처럼 `dry_run`으로 실행해서, 로그의 종가와 이동평균선이 토스 차트와 같은지 봅니다.
-3. cron-job.org에서 이 신호를 부르는 작업을 열어 주소(URL)의 `ballast.yml`을 **`relay.yml`** 로 바꾸고 저장합니다.
+1. 저장소에 아래 파일 4개를 넣고 Commit → Push 합니다. 옛 파일은 아직 그대로 둡니다.
+   - 맨 위 폴더: `relay_signal.py`, `requirements.txt`, `README.md`
+   - `.github/workflows` 폴더: `relay.yml`
+2. **새 저장소를 만들어 옮긴다면** Secrets 두 개를 새 저장소에 다시 등록합니다(3-4). Secrets는 저장소마다 따로 있어서 옮겨지지 않습니다.
+3. Actions의 **Relay Daily Signal**을 3-5처럼 `dry_run`으로 실행해서, 로그의 종가와 이동평균선이 토스 차트와 같은지 봅니다.
+4. cron-job.org에서 이 신호를 부르는 작업을 열어 주소(URL)의 `ballast.yml`을 **`relay.yml`** 로 바꾸고 저장합니다.
+   새 저장소로 옮겼다면 주소의 저장소 이름도 바꾸고, 여기에 쓰는 GitHub 토큰이 새 저장소에도 허용되어 있는지 확인합니다(3-6).
    시험 실행을 눌러 텔레그램에 `📊 Relay` 제목의 메시지가 오는지 확인합니다. `📊 QQQ Ballast 신호`로 오면 아직 이전 파일을 부르고 있는 것입니다.
-4. 메시지가 왔으면 옛 파일 `ballast_signal.py`와 `.github/workflows/ballast.yml`을 지우고 Commit → Push 합니다.
-   예전 파일은 GitHub의 커밋 기록에 남아 있어 언제든 되돌릴 수 있습니다.
-5. `keepalive.yml`을 열어 `ballast`라는 글자가 있으면 `relay`로 바꿉니다 (예: `ballast.yml` → `relay.yml`).
-6. 메시지는 "어제와 달라진 것"만 매매로 보여 줍니다. 그래서 **처음 한 번은 "목표 비중"에 보유 비중을 직접 맞춰야 합니다.** 첫 주에는 메시지 맨 위에 안내가 붙습니다.
+5. 메시지가 왔으면 옛 파일 `ballast_signal.py`와 `.github/workflows/ballast.yml`을 지웁니다. 지운 파일도 GitHub의 커밋 기록에 남아 있어 되돌릴 수 있습니다.
+   새 저장소로 옮겼다면 옛 저장소는 그대로 두어도 됩니다. cron-job.org가 부르지 않으면 메시지를 보내지 않습니다.
+6. 같은 저장소를 계속 쓴다면 `keepalive.yml`을 열어 `ballast`라는 글자가 있으면 `relay`로 바꿉니다 (예: `ballast.yml` → `relay.yml`). 새 저장소에는 이 파일이 없어도 됩니다(8절).
+7. 메시지는 "어제와 달라진 것"만 매매로 보여 줍니다. 그래서 **처음 한 번은 "목표 비중"에 보유 비중을 직접 맞춰야 합니다.** 첫 주에는 메시지 맨 위에 안내가 붙습니다.
 
-> **저장소 이름도 바꾸려면** 3번을 하기 전에 저장소 → Settings → **Repository name**에서 바꾸고, 3번에서 주소의 저장소 이름도 함께 고칩니다.
+> **새로 만들지 않고 저장소 이름만 바꾸려면** 4번을 하기 전에 저장소 → Settings → **Repository name**에서 바꾸고, 4번에서 주소의 저장소 이름도 함께 고칩니다.
 > 바꾼 뒤에 예전 이름으로 새 저장소를 만들면 예전 주소가 새 이름으로 이어지지 않으니, 예전 이름은 다시 쓰지 마세요.
 
 ### 3-1. 텔레그램 봇 만들기
@@ -91,7 +92,7 @@ https://api.telegram.org/bot<토큰>/getUpdates
 ### 3-3. GitHub 저장소 만들고 올리기
 1. GitHub에서 새 저장소를 만듭니다. **Private(비공개) 권장** — 투자 신호가 공개되지 않도록.
 2. GitHub Desktop으로 이 폴더(`relay`)를 저장소에 추가하고 **Commit → Push** 합니다.
-   `.github/workflows` 안의 두 yml 파일이 함께 올라갔는지 GitHub 웹에서 확인하세요.
+   `requirements.txt`와 `.github/workflows` 안의 `relay.yml`이 함께 올라갔는지 GitHub 웹에서 확인하세요.
 
 ### 3-4. 토큰을 Secrets에 등록
 저장소 → **Settings → Secrets and variables → Actions → New repository secret**
@@ -308,6 +309,8 @@ GitHub은 **공개(Public) 저장소**에서 60일 동안 활동이 없으면 �
 | 증상 | 확인할 것 |
 |---|---|
 | 텔레그램 메시지가 안 옴 | ① cron-job.org 실행 기록의 응답 코드 확인 (404면 주소의 `relay.yml`과 저장소 이름, 401이면 토큰 만료. 3-6) → ② 정상이면 Actions 실행 로그 확인: Secrets 이름 오타, 봇에게 `/start`를 보냈는지, chat_id가 맞는지 |
+| `No file in … matched to [**/requirements.txt or **/pyproject.toml]` | 저장소 맨 위 폴더에 `requirements.txt`가 없습니다. 올린 뒤 다시 실행하세요 |
+| `텔레그램 발송 실패: 404` 또는 `401` | 이 저장소의 Secrets에 `TELEGRAM_BOT_TOKEN`이 없거나 틀렸습니다(3-4). `400 … chat not found`면 `TELEGRAM_CHAT_ID`를 확인합니다 |
 | ⛔ "종가가 아직 없음" | 야후 반영이 늦은 것입니다. 잠시 뒤 **Run workflow**로 다시 실행하세요. 미국 임시 휴장일이면 그대로 둡니다 |
 | ⛔ "액면분할 확인 필요" | 자산이 액면분할됐는지 확인합니다. 야후가 과거 가격을 고치면 저절로 풀립니다 |
 | ⛔ "가격이 받는 방법마다 다름" | 세 가지 방법 중 하나가 이상한 값을 준 것입니다. "일치하는 쪽을 사용함"이면 그대로 써도 됩니다 |
