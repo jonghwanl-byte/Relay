@@ -1,0 +1,49 @@
+# Relay 신호 실행 (이전 이름 ballast.yml). 저장소의 .github/workflows/ 폴더에 둔다.
+# cron-job.org가 이 파일 이름으로 부른다: .../actions/workflows/relay.yml/dispatches → 이름을 바꾸면 그 주소도 함께 바꿀 것
+name: Relay Daily Signal
+
+on:
+#  schedule:
+    # UTC 21:42 (일~금) = 한국시간 06:42 (월~토)
+#    - cron: "42 21 * * 0-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "텔레그램 발송 없이 로그로만 확인 (테스트용)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-signal
+  cancel-in-progress: false
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 코드 내려받기
+        uses: actions/checkout@v4
+
+      - name: Python 설정
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 라이브러리 설치
+        run: pip install -r requirements.txt
+
+      - name: 신호 계산 및 텔레그램 발송
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          ARGS=""
+          # 수동 실행은 월요일/휴장 안내 로직 없이 항상 전체 메시지를 생성
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then ARGS="--force"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python relay_signal.py $ARGS
